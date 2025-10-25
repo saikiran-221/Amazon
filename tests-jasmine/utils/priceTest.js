@@ -1,4 +1,4 @@
-import {formatCurrency} from '../scripts/utils/price.js';
+import {formatCurrency} from '../../scripts/utils/price.js';
 
 describe('test suite: formatCurrency',() => {
   it('work with priceCents',() => {
