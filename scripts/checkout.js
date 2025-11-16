@@ -2,8 +2,7 @@ import { renderOrderSummary } from "./checkout/orderSummary.js";
 import { renderPaymentSummary } from "./checkout/paymentSummary.js";
 import { loadProducts, loadProductsFetch } from "../data/products.js";
 import { loadCart } from "../data/cart.js";
-// import '../data/cart-class.js';
-// import '../data/backend-practice.js';
+import { cart } from "../data/cart.js";
 
 async function loadPage() {
   try{
@@ -18,9 +17,24 @@ async function loadPage() {
     console.log('unexpected-error. pleaase try again later');
   }
 
+  updateCheckoutItemsCount();
   renderOrderSummary();
   renderPaymentSummary();
 }
+
+export function updateCheckoutItemsCount() {
+  let totalItems = 0;
+  cart.forEach((cartItem) => {
+    totalItems += cartItem.quantity;
+  });
+
+  const itemsText = totalItems === 1 ? 'item' : 'items';
+  const checkoutItemsCountElement = document.querySelector('.js-checkout-items-count');
+  if (checkoutItemsCountElement) {
+    checkoutItemsCountElement.textContent = `${totalItems} ${itemsText}`;
+  }
+}
+
 loadPage();
 
 /*

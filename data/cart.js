@@ -73,6 +73,11 @@ export function updateDeliveryOption(productId, deliveryOptionId) {
 
 }
 
+export function clearCart() {
+  cart = [];
+  saveToStorage();
+}
+
 export function loadCart(fun) {
   const xhr = new XMLHttpRequest();
 
