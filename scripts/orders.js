@@ -55,8 +55,22 @@ async function renderOrdersPage() {
           return;
         }
 
-        const deliveryOption = getDeliveryOption(orderProduct.deliveryOptionId);
-        const deliveryDate = orderDate.add(deliveryOption.deliveryDays, 'days');
+        let deliveryOptionId = orderProduct.deliveryOptionId;
+        
+        if (!deliveryOptionId && orderProduct.deliveryOption) {
+          deliveryOptionId = orderProduct.deliveryOption.id || orderProduct.deliveryOption;
+        }
+        
+        if (deliveryOptionId !== undefined && deliveryOptionId !== null) {
+          deliveryOptionId = String(deliveryOptionId);
+        } else {
+          console.log('Warning: deliveryOptionId not found in order product:', orderProduct);
+          console.log('Full order structure:', order);
+          deliveryOptionId = '1';
+        }
+        
+        const deliveryOption = getDeliveryOption(deliveryOptionId);
+        const deliveryDate = dayjs(order.orderTime).add(deliveryOption.deliveryDays, 'days');
         const deliveryDateString = deliveryDate.format('MMMM D, YYYY');
 
         ordersHTML += `

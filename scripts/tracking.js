@@ -62,7 +62,8 @@ async function renderTrackingPage() {
       return;
     }
 
-    const deliveryOption = getDeliveryOption(matchingProduct.deliveryOptionId);
+    const deliveryOptionId = matchingProduct.deliveryOptionId || matchingProduct.deliveryOption?.id || '1';
+    const deliveryOption = getDeliveryOption(deliveryOptionId);
     const orderDate = dayjs(matchingOrder.orderTime);
     const deliveryDate = orderDate.add(deliveryOption.deliveryDays, 'days');
     const deliveryDateString = deliveryDate.format('dddd, MMMM D');
@@ -72,17 +73,25 @@ async function renderTrackingPage() {
     const daysUntilDelivery = deliveryDate.diff(today, 'days');
 
     let progressBarWidth;
-    let currentStatusIndex;
+    let isPreparingComplete = false;
+    let isShippedComplete = false;
+    let isDeliveredComplete = false;
 
     if (daysUntilDelivery <= 0) {
       progressBarWidth = '100%';
-      currentStatusIndex = 2;
+      isPreparingComplete = true;
+      isShippedComplete = true;
+      isDeliveredComplete = true;
     } else if (daysSinceOrder >= deliveryOption.deliveryDays * 0.5) {
       progressBarWidth = '50%';
-      currentStatusIndex = 1;
+      isPreparingComplete = true;
+      isShippedComplete = true;
+      isDeliveredComplete = false;
     } else {
       progressBarWidth = '0%';
-      currentStatusIndex = 0;
+      isPreparingComplete = true;
+      isShippedComplete = false;
+      isDeliveredComplete = false;
     }
 
     const trackingHTML = `
@@ -106,13 +115,13 @@ async function renderTrackingPage() {
         <img class="product-image" src="${matchingproduct.image}">
 
         <div class="progress-labels-container">
-          <div class="progress-label ${currentStatusIndex === 0 ? 'current-status' : ''}">
+          <div class="progress-label ${isPreparingComplete ? 'current-status' : ''}">
             Preparing
           </div>
-          <div class="progress-label ${currentStatusIndex === 1 ? 'current-status' : ''}">
+          <div class="progress-label ${isShippedComplete ? 'current-status' : ''}">
             Shipped
           </div>
-          <div class="progress-label ${currentStatusIndex === 2 ? 'current-status' : ''}">
+          <div class="progress-label ${isDeliveredComplete ? 'current-status' : ''}">
             Delivered
           </div>
         </div>
